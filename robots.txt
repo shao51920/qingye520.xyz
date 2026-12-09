@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# 管理后台不允许被搜索引擎收录
+Disallow: /admin/
+
+Sitemap: https://qingye520.xyz/sitemap.xml

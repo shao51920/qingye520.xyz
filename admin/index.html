@@ -760,10 +760,15 @@
     (function () {
       'use strict';
 
-      // ╔════════════════════════════════════════╗
-      // ║  ★ 管理员邮箱白名单（安全防线）           ║
-      // ║  在此处修改为你的管理员邮箱               ║
-      // ╚════════════════════════════════════════╝
+      // ╔══════════════════════════════════════════════════════════╗
+      // ║  ★ 管理员邮箱白名单（仅作前端便利，不是安全防线！）        ║
+      // ║                                                          ║
+      // ║  安全提醒：本页是公开可访问的，这里的任何判断都能被访客   ║
+      // ║  在浏览器控制台绕过。真正的权限控制必须靠服务端 RLS，    ║
+      // ║  请先到 Supabase SQL Editor 执行仓库根目录的              ║
+      // ║  supabase-security-fix.sql，并把你的邮箱设为 profiles.   ║
+      // ║  is_admin = true。执行后，即使有人绕过前端也无法提权/删库。║
+      // ╚══════════════════════════════════════════════════════════╝
       const ADMIN_EMAILS = [
         'qingye51920@gmail.com'   // ← 请替换为你的真实管理员邮箱
       ];
@@ -784,6 +789,8 @@
       const _escDiv = document.createElement('div');
       const esc = t => { _escDiv.textContent = String(t ?? ''); return _escDiv.innerHTML; };
       const escAttr = v => String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      // 拼进内联 onclick 单引号字符串的值：先转义 JS 特殊字符，再做 HTML 属性转义，防注入逃逸
+      const escJs = v => String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       // ── 时间格式化 ──
       const _p = n => String(n).padStart(2, '0');
@@ -1088,8 +1095,8 @@
                 <td>${c.is_hidden ? '<span class="tag tag--warn">已隐藏</span>' : '<span class="tag">正常</span>'}</td>
                 <td>
                   <span class="btn-gap">
-                    <button class="btn-sm btn-sm--warn" onclick="toggleHideComment('${c.id}', ${!c.is_hidden})">${c.is_hidden ? '恢复' : '隐藏'}</button>
-                    <button class="btn-sm btn-sm--danger" onclick="deleteComment('${c.id}')">删除</button>
+                    <button class="btn-sm btn-sm--warn" onclick="toggleHideComment('${escJs(c.id)}', ${!c.is_hidden})">${c.is_hidden ? '恢复' : '隐藏'}</button>
+                    <button class="btn-sm btn-sm--danger" onclick="deleteComment('${escJs(c.id)}')">删除</button>
                   </span>
                 </td>
               </tr>`;
@@ -1174,8 +1181,8 @@
                 <td class="cell-mono cell-dim">${fmtDt(u.created_at)}</td>
                 <td>
                   <span class="btn-gap">
-                    <button class="btn-sm" onclick="toggleAdmin('${u.id}', ${!u.is_admin})">${u.is_admin ? '取消管理员' : '设为管理员'}</button>
-                    <button class="btn-sm btn-sm--danger" onclick="deleteUser('${u.id}', '${escAttr(u.nickname || u.email || '该用户')}')">删除</button>
+                    <button class="btn-sm" onclick="toggleAdmin('${escJs(u.id)}', ${!u.is_admin})">${u.is_admin ? '取消管理员' : '设为管理员'}</button>
+                    <button class="btn-sm btn-sm--danger" onclick="deleteUser('${escJs(u.id)}', '${escJs(u.nickname || u.email || '该用户')}')">删除</button>
                   </span>
                 </td>
               </tr>`;

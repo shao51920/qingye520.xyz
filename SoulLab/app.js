@@ -1,4 +1,4 @@
-﻿/* ==============================
+/* ==============================
    App State
    ============================== */
 let currentQuestion = 0;
@@ -279,8 +279,7 @@ function nextQuestion() {
   const q = questions[currentQuestion];
   if (answers[q.id] === undefined) return;
 
-  // 防止按钮点击触发默认行为
-  if (event) event.preventDefault();
+  // 已移除对隐式全局 event 的依赖：所有调用方（定时器/键盘）都不需要 preventDefault
 
   if (currentQuestion < questions.length - 1) {
     currentQuestion++;

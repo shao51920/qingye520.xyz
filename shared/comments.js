@@ -188,7 +188,7 @@ function initComments() {
               <input type="file" id="comment-image-input" accept="image/*" style="display:none" onchange="handleImagePreview(this)">
             </label>
             <span class="comment-char-count"><span id="comment-char">0</span>/500</span>
-            <button class="comment-submit-btn" id="comment-submit-btn" onclick="submitComment('${pageType}')">发布</button>
+            <button class="comment-submit-btn" id="comment-submit-btn" onclick="submitComment('${escapeJs(pageType)}')">发布</button>
           </div>
           <div class="comment-image-preview" id="comment-image-preview" style="display:none">
             <img id="comment-preview-img" src="" alt="预览">
@@ -320,7 +320,7 @@ function renderRepliesBlock(comment, replies, level) {
   const toggleClassName = `comment-replies-toggle ${level > 0 ? 'is-nested' : ''} ${isExpanded ? 'is-expanded' : ''}`.trim();
 
   return `
-    <div class="${toggleClassName}" onclick="toggleReplies('${comment.id}')">
+    <div class="${toggleClassName}" onclick="toggleReplies('${escapeJs(comment.id)}')">
       <span class="toggle-icon">▼</span>
       <span>${isExpanded ? '收起' : '展开'} ${replies.length} 条回复</span>
     </div>
@@ -337,7 +337,7 @@ function legacyRenderCommentThread(comment) {
     <div class="comment-thread" id="comment-thread-${comment.id}">
       ${renderSingleComment(comment, 0)}
       ${replies.length > 0 ? `
-        <div class="comment-replies-toggle ${isExpanded ? 'is-expanded' : ''}" onclick="toggleReplies('${comment.id}')">
+        <div class="comment-replies-toggle ${isExpanded ? 'is-expanded' : ''}" onclick="toggleReplies('${escapeJs(comment.id)}')">
           <span class="toggle-icon">▼</span>
           <span>${replies.length} 条回复</span>
         </div>
@@ -423,8 +423,8 @@ function renderReplyComposer(commentId, pageType, targetName) {
     <div class="comment-reply-panel">
       <textarea class="comment-reply-text" id="reply-text-${commentId}" placeholder="回复这条留言..." maxlength="300" rows="2">${defaultText}</textarea>
       <div class="comment-reply-actions">
-        <button class="action-btn is-cancel" onclick="toggleReplyComposer('${commentId}')">取消</button>
-        <button class="comment-submit-btn is-small" id="reply-btn-${commentId}" onclick="submitReply('${pageType}', '${commentId}')">回复</button>
+        <button class="action-btn is-cancel" onclick="toggleReplyComposer('${escapeJs(commentId)}')">取消</button>
+        <button class="comment-submit-btn is-small" id="reply-btn-${commentId}" onclick="submitReply('${escapeJs(pageType)}', '${escapeJs(commentId)}')">回复</button>
       </div>
     </div>
   `;
@@ -460,7 +460,7 @@ function renderSingleComment(comment, level = 0) {
       <div class="comment-item__avatar-box">${avatarHtml}</div>
       <div class="comment-item__main">
         <div class="comment-item__header">
-          <span class="comment-item__name" onclick="showUserProfilePopup('${comment.user_id}')">${escapeHtml(name)}</span>
+          <span class="comment-item__name" onclick="showUserProfilePopup('${escapeJs(comment.user_id)}')">${escapeHtml(name)}</span>
           <span class="comment-item__time">${time}</span>
           ${comment.is_optimistic ? '<span class="comment-item__pending">发送中</span>' : ''}
         </div>
@@ -470,13 +470,13 @@ function renderSingleComment(comment, level = 0) {
         ${comment.image_url ? `<div class="comment-item__image"><img src="${escapeAttr(comment.image_url)}" onclick="openCommentImage(this.src)" loading="lazy"></div>` : ''}
         <div class="comment-item__footer">
           <div class="comment-item__actions">
-            <button class="action-btn is-like ${liked ? 'is-active' : ''}" onclick="toggleCommentLike('${comment.id}')">
+            <button class="action-btn is-like ${liked ? 'is-active' : ''}" onclick="toggleCommentLike('${escapeJs(comment.id)}')">
               <svg viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
               ${likeCount > 0 ? `<span>${likeCount}</span>` : ''}
             </button>
             <button class="action-btn is-reply" onclick="toggleReplyComposer('${comment.id}')">回复</button>
           </div>
-          ${isOwner ? `<button class="action-btn is-delete" onclick="deleteComment('${comment.id}', '${comment.page_type}')">删除</button>` : ''}
+          ${isOwner ? `<button class="action-btn is-delete" onclick="deleteComment('${escapeJs(comment.id)}', '${escapeJs(comment.page_type)}')">删除</button>` : ''}
         </div>
         ${renderReplyComposer(comment.id, comment.page_type, name)}
       </div>
@@ -497,9 +497,9 @@ function showUserProfilePopup(userId) {
   const div = document.createElement('div');
   div.id = popupId + '-wrapper';
   div.innerHTML = `
-    <div class="user-profile-popup-backdrop" onclick="closeUserProfilePopup('${popupId}')"></div>
+    <div class="user-profile-popup-backdrop" onclick="closeUserProfilePopup('${escapeJs(popupId)}')"></div>
     <div class="user-profile-popup">
-      <button class="user-profile-popup-close" onclick="closeUserProfilePopup('${popupId}')">✕</button>
+      <button class="user-profile-popup-close" onclick="closeUserProfilePopup('${escapeJs(popupId)}')">✕</button>
       <div class="user-profile-popup-avatar">${getAvatarNodeHtml(avatarValue, userId, 'popup-avatar')}</div>
       <div class="user-profile-popup-name">${escapeHtml(liveProfile.nickname || '匿名用户')}</div>
       <div class="user-profile-popup-bio">${escapeHtml(bio)}</div>
@@ -605,7 +605,12 @@ function escapeHtml(str) {
 }
 
 function escapeAttr(str) {
-  return str.replace(/"/g, '&quot;');
+  return String(str ?? '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// 拼进内联 onclick 单引号字符串的值：转义反斜杠与单引号，防字符串逃逸注入
+function escapeJs(str) {
+  return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 window.initComments = initComments;
